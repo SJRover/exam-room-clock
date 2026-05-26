@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5282028231998406"
+     crossorigin="anonymous"></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Exam Room Clock & Timer</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #000000;
+            --text-muted: #777777;
+            --countdown-color: #cc0000;
+            --panel-bg: #f5f5f5;
+            --border-color: #000000;
+            --btn-accent: #000000;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Responsive Layout Viewport - Tight padding maximizes usable screen height */
+        .viewport-presentation-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr; 
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 1vh 40px; 
+            z-index: 5;
+            transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .viewport-presentation-grid.active-timer-layout {
+            grid-template-columns: 1.1fr 1.25fr 1.1fr;
+            gap: 40px;
+        }
+
+        .layout-column-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Large SVG Analog Interface - Expanded vertically to reach near the top bar */
+        .analog-clock-surface {
+            flex: 0 0 auto;
+            height: 74vh;
+            max-height: 74vh;
+            aspect-ratio: 1 / 1;
+        }
+
+        .clock-face-circle {
+            fill: none;
+            stroke: var(--text-primary);
+            stroke-width: 4;
+        }
+
+        .hour-number-label {
+            font-size: 14px;
+            font-weight: bold;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            fill: var(--text-primary);
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        /* Readout Typography - Maximised font scale rests just above the taskbar */
+        .digital-clock-readout {
+            font-size: 7vh;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--text-primary);
+            margin-top: 1vh;
+            margin-bottom: 0;
+            line-height: 1;
+        }
+
+        .countdown-timer-readout {
+            font-size: clamp(50px, 9vh, 110px);
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--countdown-color);
+            line-height: 1;
+            word-wrap: break-word;
+        }
+
+        /* High Visibility Interactive Control Launcher */
+        .action-launcher-container-box {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 200;
+            background-color: var(--bg-color);
+            border: 3px solid var(--text-primary);
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .add-countdown-action-btn {
+            background-color: var(--btn-accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 4px;
+            font-weight: 900;
+            font-size: 15px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .add-countdown-action-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Parameter Setup Sidebar Drawer */
+        .configuration-drawer-panel {
+            position: fixed;
+            top: 105px;
+            right: 25px;
+            width: 350px;
+            max-height: calc(100vh - 150px);
+            background-color: var(--panel-bg);
+            border: 2px solid var(--text-primary);
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .configuration-drawer-panel.hidden-drawer-state {
+            transform: translateX(400px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .input-row-group {
+            margin-bottom: 20px;
+        }
+
+        .duration-split-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #999999;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #000000;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 90px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+        }
+
+        .submit-activation-btn {
+            background-color: var(--btn-accent);
+            color: #ffffff;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: opacity 0.1s;
+        }
+
+        .submit-activation-btn:hover {
+            opacity: 0.8;
+        }
+
+        .system-clear-btn {
+            background-color: #dddddd;
+            color: #000000;
+            border: 1px solid #aaaaaa;
+            margin-top: 12px;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .system-clear-btn:hover {
+            background-color: #cccccc;
+        }
+
+        /* Room Guideline Panel */
+        .candidate-instruction-panel {
+            background-color: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-left: 8px solid #000000;
+            border-radius: 4px;
+            padding: 25px;
+            text-align: left;
+            box-sizing: border-box;
+            width: 100%;
+            height: auto;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .instruction-content-body {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0;
+            white-space: pre-wrap;
+            color: #000000;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="action-launcher-container-box">
+        <button class="add-countdown-action-btn" id="drawer-toggle" onclick="toggleSettingsDrawer()">Add Countdown</button>
+    </div>
+
+    <div class="configuration-drawer-panel hidden-drawer-state" id="settings-menu-drawer">
+        <div class="input-row-group">
+            <label>Set Timer Allocation</label>
+            <div class="duration-split-container">
+                <div>
+                    <span style="font-size: 11px; color: var(--text-muted); display:block; margin-bottom:2px;">Minutes</span>
+                    <input type="number" id="field-minutes" value="60" min="0" step="any">
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: var(--text-muted); display:block; margin-bottom:2px;">Seconds</span>
+                    <input type="number" id="field-seconds" value="0" min="0" max="59">
+                </div>
+            </div>
+        </div>
+        <div class="input-row-group">
+            <label>Candidate Room Notices</label>
+            <textarea id="field-notices" placeholder="Enter paper codes, desk alerts, or supervisor guidelines here..."></textarea>
+        </div>
+        <button class="submit-activation-btn" id="submit-timer-btn" onclick="activateSynchronisedTimer()">Activate Timer</button>
+        <button class="system-clear-btn" id="clear-system-btn" onclick="clearTimerSystem()" style="display: none;">Clear System</button>
+    </div>
+
+    <div class="viewport-presentation-grid" id="presentation-matrix">
+        
+        <div class="layout-column-block" id="left-column" style="display: none;">
+            <label style="font-size: 16px; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">Time Remaining</label>
+            <div class="countdown-timer-readout" id="countdown-timer-field">00:00:00</div>
+        </div>
+
+        <div class="layout-column-block" id="center-column">
+            <svg class="analog-clock-surface" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="97" class="clock-face-circle" />
+                
+                <g transform="translate(71, 125)">
+                    <circle cx="3" cy="-1.5" r="2.5" fill="none" stroke="#aaaaaa" stroke-width="0.6"/>
+                    <line x1="3" y1="-1.5" x2="3" y2="-3.0" stroke="#aaaaaa" stroke-width="0.6" stroke-linecap="round"/>
+                    <line x1="3" y1="-1.5" x2="4.2" y2="-1.5" stroke="#aaaaaa" stroke-width="0.6" stroke-linecap="round"/>
+                    
+                    <text x="8" y="0" font-size="4.8" font-family="-apple-system, sans-serif" font-weight="600" text-anchor="start" fill="#aaaaaa">www.ExamRoomTimer.com</text>
+                </g>
+
+                <g id="clock-ticks-group" stroke="var(--text-primary)" stroke-linecap="round"></g>
+                <g id="hour-labels-group"></g>
+                
+                <line id="hand-hour" x1="100" y1="100" x2="100" y2="52" stroke="#000000" stroke-width="5" stroke-linecap="round" />
+                <line id="hand-minute" x1="100" y1="100" x2="100" y2="30" stroke="#000000" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="5" fill="#000000" />
+                <line id="hand-second" x1="100" y1="100" x2="100" y2="22" stroke="var(--countdown-color)" stroke-width="2" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="2.5" fill="var(--countdown-color)" />
+            </svg>
+            <div class="digital-clock-readout" id="digital-clock-field">00:00:00</div>
+        </div>
+
+        <div class="layout-column-block" id="right-column" style="display: none;">
+            <div class="candidate-instruction-panel">
+                <label style="margin-bottom: 12px; color: #000000; font-weight: bold; text-transform: uppercase;">Session Guidelines</label>
+                <p class="instruction-content-body" id="instruction-output-text"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let countdownIsActive = false;
+        let expirationTargetMs = 0;
+        const processingTickRate = 40; 
+
+        function initializeClockFaceGeometry() {
+            const ticksGroup = document.getElementById('clock-ticks-group');
+            const labelsGroup = document.getElementById('hour-labels-group');
+            const centerCoordinate = 100;
+
+            for (let i = 0; i < 60; i++) {
+                const angleRadian = (i * 6 * Math.PI) / 180;
+                const cosValue = Math.cos(angleRadian);
+                const sinValue = Math.sin(angleRadian);
+                
+                let radiusStart = 92;
+                let strokeThickness = 1;
+
+                if (i % 5 === 0) {
+                    radiusStart = 85; 
+                    strokeThickness = 3;
+                } else {
+                    radiusStart = 92; 
+                    strokeThickness = 1;
+                }
+
+                const lineElement = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                lineElement.setAttribute("x1", (centerCoordinate + radiusStart * cosValue).toFixed(2));
+                lineElement.setAttribute("y1", (centerCoordinate + radiusStart * sinValue).toFixed(2));
+                lineElement.setAttribute("x2", (centerCoordinate + 96 * cosValue).toFixed(2));
+                lineElement.setAttribute("y2", (centerCoordinate + 96 * sinValue).toFixed(2));
+                lineElement.setAttribute("stroke-width", strokeThickness);
+                
+                ticksGroup.appendChild(lineElement);
+            }
+
+            const numberRadiusOffset = 74; 
+            for (let h = 1; h <= 12; h++) {
+                const angleRadian = ((h * 30 - 90) * Math.PI) / 180;
+                const positionX = centerCoordinate + numberRadiusOffset * Math.cos(angleRadian);
+                const positionY = centerCoordinate + numberRadiusOffset * Math.sin(angleRadian);
+
+                const textNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                textNode.setAttribute("x", positionX.toFixed(2));
+                textNode.setAttribute("y", positionY.toFixed(2));
+                textNode.setAttribute("class", "hour-number-label");
+                textNode.textContent = h;
+
+                labelsGroup.appendChild(textNode);
+            }
+        }
+        initializeClockFaceGeometry();
+
+        const inputsCollection = ['field-minutes', 'field-seconds', 'field-notices'];
+        inputsCollection.forEach(id => {
+            document.getElementById(id).addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    if (id === 'field-notices') event.preventDefault();
+                    activateSynchronisedTimer();
+                }
+            });
+        });
+
+        function executeChronometerSystemRefresh() {
+            const dateObject = new Date();
+            
+            const hours = dateObject.getHours();
+            const minutes = dateObject.getMinutes();
+            const seconds = dateObject.getSeconds();
+            const milliseconds = dateObject.getMilliseconds();
+
+            const angleSecond = (seconds * 6) + (milliseconds * 0.006);
+            const angleMinute = (minutes * 6) + (seconds * 0.1);
+            const angleHour = ((hours % 12) * 30) + (minutes * 0.5);
+
+            document.getElementById('hand-second').setAttribute('transform', `rotate(${angleSecond} 100 100)`);
+            document.getElementById('hand-minute').setAttribute('transform', `rotate(${angleMinute} 100 100)`);
+            document.getElementById('hand-hour').setAttribute('transform', `rotate(${angleHour} 100 100)`);
+
+            const padH = hours.toString().padStart(2, '0');
+            const padM = minutes.toString().padStart(2, '0');
+            const padS = seconds.toString().padStart(2, '0');
+            document.getElementById('digital-clock-field').textContent = `${padH}:${padM}:${padS}`;
+
+            if (countdownIsActive) {
+                const remainingDeltaMs = expirationTargetMs - Date.now();
+
+                if (remainingDeltaMs <= 0) {
+                    document.getElementById('countdown-timer-field').textContent = "CONCLUDED";
+                    countdownIsActive = false;
+                } else {
+                    const totalWholeSecondsLeft = Math.ceil(remainingDeltaMs / 1000);
+                    
+                    const hoursLeft = Math.floor(totalWholeSecondsLeft / 3600);
+                    const minutesLeft = Math.floor((totalWholeSecondsLeft % 3600) / 60);
+                    const secondsLeft = totalWholeSecondsLeft % 60;
+
+                    const displayH = hoursLeft.toString().padStart(2, '0');
+                    const displayM = minutesLeft.toString().padStart(2, '0');
+                    const displayS = secondsLeft.toString().padStart(2, '0');
+
+                    document.getElementById('countdown-timer-field').textContent = `${displayH}:${displayM}:${displayS}`;
+                }
+            }
+        }
+
+        function activateSynchronisedTimer() {
+            const rawMinutesInput = parseFloat(document.getElementById('field-minutes').value) || 0;
+            const rawSecondsInput = parseFloat(document.getElementById('field-seconds').value) || 0;
+            
+            const compiledAbsoluteSeconds = (rawMinutesInput * 60) + rawSecondsInput;
+            if (compiledAbsoluteSeconds <= 0) return;
+
+            const allocationDurationMs = compiledAbsoluteSeconds * 1000;
+            const currentSystemTimeMs = Date.now();
+            
+            const unalignedRemainderMs = currentSystemTimeMs % 1000;
+            const trueSecondFloorTimestamp = currentSystemTimeMs - unalignedRemainderMs;
+            
+            expirationTargetMs = trueSecondFloorTimestamp + allocationDurationMs + 1000;
+
+            const structuredNoticesText = document.getElementById('field-notices').value;
+            const layoutGridElement = document.getElementById('presentation-matrix');
+            const sideLeftColumn = document.getElementById('left-column');
+            const sideRightColumn = document.getElementById('right-column');
+            const outputTextField = document.getElementById('instruction-output-text');
+
+            layoutGridElement.classList.add('active-timer-layout');
+            sideLeftColumn.style.display = "flex";
+
+            if (structuredNoticesText.trim() !== "") {
+                outputTextField.textContent = structuredNoticesText;
+                sideRightColumn.style.display = "flex";
+            } else {
+                sideRightColumn.style.display = "none";
+            }
+
+            countdownIsActive = true;
+            document.getElementById('submit-timer-btn').style.display = "none";
+            document.getElementById('clear-system-btn').style.display = "block";
+            
+            document.getElementById('field-minutes').disabled = true;
+            document.getElementById('field-seconds').disabled = true;
+            
+            const drawerElement = document.getElementById('settings-menu-drawer');
+            if (!drawerElement.classList.contains('hidden-drawer-state')) {
+                toggleSettingsDrawer();
+            }
+        }
+
+        function clearTimerSystem() {
+            countdownIsActive = false;
+            
+            const layoutGridElement = document.getElementById('presentation-matrix');
+            const sideLeftColumn = document.getElementById('left-column');
+            const sideRightColumn = document.getElementById('right-column');
+
+            layoutGridElement.classList.remove('active-timer-layout');
+            sideLeftColumn.style.display = "none";
+            sideRightColumn.style.display = "none";
+
+            document.getElementById('submit-timer-btn').style.display = "block";
+            document.getElementById('clear-system-btn').style.display = "none";
+            
+            document.getElementById('field-minutes').disabled = false;
+            document.getElementById('field-seconds').disabled = false;
+            document.getElementById('field-notices').value = "";
+        }
+
+        function toggleSettingsDrawer() {
+            const drawerElement = document.getElementById('settings-menu-drawer');
+            const toggleButtonElement = document.getElementById('drawer-toggle');
+            if (drawerElement.classList.contains('hidden-drawer-state')) {
+                drawerElement.classList.remove('hidden-drawer-state');
+                toggleButtonElement.textContent = "Close Menu";
+            } else {
+                drawerElement.classList.add('hidden-drawer-state');
+                toggleButtonElement.textContent = "Add Countdown";
+            }
+        }
+
+        setInterval(executeChronometerSystemRefresh, processingTickRate);
+        executeChronometerSystemRefresh();
+    </script>
+</body>
+</html>
